@@ -38,7 +38,12 @@ jobs:
           [[ "$number" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/pulls/$number" > "$RUNNER_TEMP/pr.json"
           jq -e '.state == "open"' "$RUNNER_TEMP/pr.json" >/dev/null
-          jq -r '"base=\(.base.sha)\nhead=\(.head.sha)"' "$RUNNER_TEMP/pr.json" >> "$GITHUB_OUTPUT"
+          head=$(jq -r .head.sha "$RUNNER_TEMP/pr.json")
+          # "Before" is the merge base, so later commits on the base branch
+          # do not appear as changes of the pull request.
+          base=$(gh api "repos/$GITHUB_REPOSITORY/compare/$(jq -r .base.sha "$RUNNER_TEMP/pr.json")...$head" --jq .merge_base_commit.sha)
+          [[ "$base" =~ ^[0-9a-f]{40}$ ]]
+          printf 'base=%s\nhead=%s\n' "$base" "$head" >> "$GITHUB_OUTPUT"
           echo "number=$number" >> "$GITHUB_OUTPUT"
           jq -r --arg repo "$GITHUB_REPOSITORY" '"same-repo=\(.head.repo.full_name == $repo)"' "$RUNNER_TEMP/pr.json" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
