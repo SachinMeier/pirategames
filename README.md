@@ -10,6 +10,7 @@ per game, using the Chi-Rho pirate mark as its logo and favicon.
 .
 ├── index.html         # The site — tea-stained catalogue of game cards
 ├── data/games.js      # Single source of truth for the game list (window.GAMES)
+├── scripts/           # CI helper for pull request screenshots (not part of the site)
 ├── images/
 │   ├── pirate-logo.svg # Chi-Rho "P + crossbones" mark (favicon + logo)
 │   ├── favicon.*       # Raster favicon fallbacks
@@ -55,3 +56,30 @@ Use the server rather than opening via `file://` so the `data/games.js` load pat
 
 Push to the repo; Pages serves from the `/ (root)` folder of the branch. The custom domain
 is set via `CNAME` (`pirategames.org`).
+
+## Before and after screenshots for pull requests
+
+The Page screenshots workflow runs on pull requests that change `index.html`, `data/` or
+`images/`. It renders the page at the base and head revisions and saves:
+
+- `page.png`: the full page at 1280 px width.
+- `card-ID.png`: one image for each card whose `data/games.js` entry or thumbnail file changed.
+
+Open the workflow run summary to download the ZIP. The `before` and `after` folders use
+matching filenames. Added and removed games appear on one side only.
+
+To request screenshots for an existing PR, push a trusted revision containing the workflow to
+a branch named `screenshots/pr-NUMBER`. For example, run
+`git push origin HEAD:refs/heads/screenshots/pr-3` for PR #3. The workflow reads the PR's
+current revisions. The workflow needs no App key and has read-only repository access.
+
+Signed-in users with repository read access can download the artifact for 14 days. To share it
+in a PR, copy the download link from the run summary into the PR description. GitHub App
+installation tokens cannot upload native PR attachments.
+
+To run the comparison locally, check out the two revisions into folders, then run:
+
+```bash
+npm install --no-save --no-package-lock playwright@1.65.2
+node scripts/page-screenshots.mjs BEFORE_DIR AFTER_DIR OUTPUT_DIR
+```
