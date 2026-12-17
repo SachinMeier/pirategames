@@ -33,6 +33,19 @@ window.GAMES = [
     url: "https://piratescrabble.com"
   },
   {
+    id: "cowboys",
+    title: "Cowboys & Indians",
+    category: "Arcade",
+    tags: ["duel", "western", "pixel", "multiplayer", "shooter", "quickdraw"],
+    blurb: "A pixel showdown in the desert. First kill wins.",
+    year: 2026,
+    plays: 0,
+    accent: "#f6f4e9",
+    glyph: "🤠",
+    thumb: "images/games/cowboys.svg",
+    url: "https://cowboys.pirategames.org"
+  },
+  {
     id: "sonar",
     title: "Sonar",
     category: "Strategy",
@@ -98,19 +111,6 @@ window.GAMES = [
     glyph: "🛡️",
     url: "#",
     soon: true
-  },
-  {
-    id: "geolearn",
-    title: "GeoLearn",
-    category: "Trivia",
-    tags: ["geography", "trivia", "quiz", "learning", "maps", "countries"],
-    blurb: "Test your knowledge of geography.",
-    year: 2025,
-    plays: 0,
-    accent: "#34d399",
-    glyph: "🌍",
-    thumb: "images/games/geolearn.jpg",
-    url: "https://gquiz.pirategames.org"
   },
   {
     id: "sophism",
