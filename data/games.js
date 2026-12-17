@@ -33,19 +33,6 @@ window.GAMES = [
     url: "https://piratescrabble.com"
   },
   {
-    id: "cowboys",
-    title: "Cowboys & Indians",
-    category: "Arcade",
-    tags: ["duel", "western", "pixel", "multiplayer", "shooter", "quickdraw"],
-    blurb: "A pixel showdown in the desert. First kill wins.",
-    year: 2026,
-    plays: 0,
-    accent: "#f6f4e9",
-    glyph: "🤠",
-    thumb: "images/games/cowboys.png",
-    url: "https://cowboys.pirategames.org"
-  },
-  {
     id: "sonar",
     title: "Sonar",
     category: "Strategy",
@@ -57,6 +44,19 @@ window.GAMES = [
     glyph: "📡",
     thumb: "images/games/sonar.svg",
     url: "https://sonar.pirategames.org"
+  },
+  {
+    id: "cowboys",
+    title: "Cowboys & Indians",
+    category: "Arcade",
+    tags: ["duel", "western", "pixel", "multiplayer", "shooter", "quickdraw"],
+    blurb: "A pixel showdown in the desert. First kill wins.",
+    year: 2026,
+    plays: 0,
+    accent: "#f6f4e9",
+    glyph: "🤠",
+    thumb: "images/games/cowboys.png",
+    url: "https://cowboys.pirategames.org"
   },
   {
     id: "orbit",
