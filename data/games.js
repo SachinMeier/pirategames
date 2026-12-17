@@ -42,7 +42,7 @@ window.GAMES = [
     plays: 0,
     accent: "#f6f4e9",
     glyph: "🤠",
-    thumb: "images/games/cowboys.svg",
+    thumb: "images/games/cowboys.png",
     url: "https://cowboys.pirategames.org"
   },
   {
