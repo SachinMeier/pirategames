@@ -108,9 +108,9 @@ jobs:
           git -c user.name='github-actions[bot]' \
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
               commit -q -m "Page screenshots for PR #$NUMBER at $HEAD_SHA"
-          # One commit per PR under refs/screenshots/. Each run replaces it.
+          # One commit per PR under refs/page-screenshots/. Each run replaces it.
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
-              push -q --force "https://github.com/$GITHUB_REPOSITORY" "HEAD:refs/screenshots/pr-$NUMBER"
+              push -q --force "https://github.com/$GITHUB_REPOSITORY" "HEAD:refs/page-screenshots/pr-$NUMBER"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Write the comment
         working-directory: shots

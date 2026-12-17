@@ -68,9 +68,9 @@ The Page screenshots workflow runs on pull requests that change `index.html`, `d
 The workflow then posts one comment on the PR with a `State | Before | After` table. A later
 run replaces the comment. Added and removed games appear on one side only.
 
-- **Image storage:** one commit per PR at `refs/screenshots/pr-NUMBER` in this repository.
+- **Image storage:** one commit per PR at `refs/page-screenshots/pr-NUMBER` in this repository.
   The ref is not a branch, so it does not appear in the branch list. Each run replaces it.
-  To remove it, run `git push origin --delete refs/screenshots/pr-NUMBER`.
+  To remove it, run `git push origin --delete refs/page-screenshots/pr-NUMBER`.
 - **Permissions:** the job that renders the page has read-only access. A second job, which
   runs no PR code, has `contents: write` and `pull-requests: write` to store the images and
   write the comment.
