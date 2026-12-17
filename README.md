@@ -65,17 +65,22 @@ The Page screenshots workflow runs on pull requests that change `index.html`, `d
 - `page.png`: the full page at 1280 px width.
 - `card-ID.png`: one image for each card whose `data/games.js` entry or thumbnail file changed.
 
-Open the workflow run summary to download the ZIP. The `before` and `after` folders use
-matching filenames. Added and removed games appear on one side only.
+The workflow then posts one comment on the PR with a `State | Before | After` table. A later
+run replaces the comment. Added and removed games appear on one side only.
+
+- **Image storage:** one commit per PR at `refs/screenshots/pr-NUMBER` in this repository.
+  The ref is not a branch, so it does not appear in the branch list. Each run replaces it.
+  To remove it, run `git push origin --delete refs/screenshots/pr-NUMBER`.
+- **Permissions:** the job that renders the page has read-only access. A second job, which
+  runs no PR code, has `contents: write` and `pull-requests: write` to store the images and
+  write the comment.
+- **Forks:** a PR from a fork gets no comment. Download the ZIP from the run page instead.
+  The artifact is kept for 14 days.
 
 To request screenshots for an existing PR, push a trusted revision containing the workflow to
 a branch named `screenshots/pr-NUMBER`. For example, run
 `git push origin HEAD:refs/heads/screenshots/pr-3` for PR #3. The workflow reads the PR's
-current revisions. The workflow needs no App key and has read-only repository access.
-
-Signed-in users with repository read access can download the artifact for 14 days. To share it
-in a PR, copy the download link from the run summary into the PR description. GitHub App
-installation tokens cannot upload native PR attachments.
+current revisions. Delete the branch after the run.
 
 To run the comparison locally, check out the two revisions into folders, then run:
 

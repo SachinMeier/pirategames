@@ -12,14 +12,21 @@ on:
   push:
     branches: ['screenshots/pr-*']
 
-permissions:
-  contents: read
-  pull-requests: read
+permissions: {}
 
 jobs:
+  # Runs the pull request's page, so this job has read-only access.
   compare:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      number: ${{ steps.revisions.outputs.number }}
+      base: ${{ steps.revisions.outputs.base }}
+      head: ${{ steps.revisions.outputs.head }}
+      same-repo: ${{ steps.revisions.outputs.same-repo }}
     steps:
       - name: Identify the two revisions
         id: revisions
@@ -33,6 +40,7 @@ jobs:
           jq -e '.state == "open"' "$RUNNER_TEMP/pr.json" >/dev/null
           jq -r '"base=\(.base.sha)\nhead=\(.head.sha)"' "$RUNNER_TEMP/pr.json" >> "$GITHUB_OUTPUT"
           echo "number=$number" >> "$GITHUB_OUTPUT"
+          jq -r --arg repo "$GITHUB_REPOSITORY" '"same-repo=\(.head.repo.full_name == $repo)"' "$RUNNER_TEMP/pr.json" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -57,7 +65,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         id: upload
         with:
-          name: page-screenshots-pr-${{ steps.revisions.outputs.number }}-${{ steps.revisions.outputs.head }}
+          name: page-screenshots
           path: preview-screenshots/
           if-no-files-found: error
           retention-days: 14
@@ -67,3 +75,70 @@ jobs:
           BASE: ${{ steps.revisions.outputs.base }}
           HEAD_SHA: ${{ steps.revisions.outputs.head }}
         run: echo "[Download page screenshots]($URL) for $BASE → $HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+  # Runs no pull request code. It stores the images in this repository and
+  # writes one comment. A pull request from a fork gets a read-only token, so
+  # the job is skipped there; the artifact stays available.
+  post:
+    needs: compare
+    if: needs.compare.outputs.same-repo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ needs.compare.outputs.number }}
+      BASE: ${{ needs.compare.outputs.base }}
+      HEAD_SHA: ${{ needs.compare.outputs.head }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: page-screenshots
+          path: shots
+      - name: Store the images outside the branches
+        id: store
+        working-directory: shots
+        run: |
+          # Keep only the expected PNG files.
+          find . -type f ! -regex '\./\(before\|after\)/[a-z0-9-]+\.png' -delete
+          git init -q
+          git add before after
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "Page screenshots for PR #$NUMBER at $HEAD_SHA"
+          # One commit per PR under refs/screenshots/. Each run replaces it.
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
+              push -q --force "https://github.com/$GITHUB_REPOSITORY" "HEAD:refs/screenshots/pr-$NUMBER"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Write the comment
+        working-directory: shots
+        env:
+          SHA: ${{ steps.store.outputs.sha }}
+        run: |
+          raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$SHA"
+          cell() { if [ -f "$1" ]; then echo "![$1]($raw/$1)"; else echo "—"; fi; }
+          {
+            echo '<!-- page-screenshots -->'
+            echo "### Page screenshots"
+            echo
+            echo "\`${BASE:0:7}\` → \`${HEAD_SHA:0:7}\` · [run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+            echo
+            echo '| State | Before | After |'
+            echo '| --- | --- | --- |'
+            echo "| Full page | $(cell before/page.png) | $(cell after/page.png) |"
+            for name in $(ls before after | grep '^card-' | sort -u); do
+              id=${name#card-}
+              echo "| Card \`${id%.png}\` | $(cell "before/$name") | $(cell "after/$name") |"
+            done
+          } > "$RUNNER_TEMP/comment.md"
+          cat "$RUNNER_TEMP/comment.md" >> "$GITHUB_STEP_SUMMARY"
+          # Replace the earlier comment of this workflow, if there is one.
+          comments="repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments"
+          id=$(gh api --paginate "$comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- page-screenshots -->"))) | .id' | tail -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/comment.md" --silent
+          else
+            gh api -X POST "$comments" -F body=@"$RUNNER_TEMP/comment.md" --silent
+          fi
