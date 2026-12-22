@@ -50,7 +50,7 @@ window.GAMES = [
     title: "Cowboys & Indians",
     category: "Arcade",
     tags: ["duel", "western", "pixel", "multiplayer", "shooter", "quickdraw"],
-    blurb: "A pixel showdown in the desert. First kill wins.",
+    blurb: "Are you the fastest gun in the West?",
     year: 2026,
     plays: 0,
     accent: "#f6f4e9",
