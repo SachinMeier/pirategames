@@ -59,6 +59,19 @@ window.GAMES = [
     url: "https://cowboys.pirategames.org"
   },
   {
+    id: "sisyphus",
+    title: "Sisyphus",
+    category: "Arcade",
+    tags: ["myth", "greek", "physics", "boulder", "climb", "keyboard", "camus"],
+    blurb: "Push the rock to the top of the hill, one step at a time.",
+    year: 2026,
+    plays: 0,
+    accent: "#d99a3d",
+    glyph: "🪨",
+    thumb: "images/games/sisyphus.jpg",
+    url: "https://sisyphus.pirategames.org"
+  },
+  {
     id: "orbit",
     title: "Orbit",
     category: "Arcade",
